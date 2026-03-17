@@ -1,0 +1,278 @@
+<Window x:Class="LibraryApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:LibraryApp.ViewModels"
+        Title="Библиотека книг"
+        Height="660" Width="1120"
+        MinWidth="900"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="2.5*"/>
+            <ColumnDefinition Width="8"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Grid.Row="0" Grid.ColumnSpan="3"
+                   Text="Управление библиотекой книг"
+                   FontSize="22" FontWeight="Bold"
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,12"/>
+
+        <!-- Панель поиска и кнопок -->
+        <StackPanel Grid.Row="1" Grid.Column="0"
+                    Orientation="Horizontal"
+                    Margin="0,0,0,8">
+            <TextBlock Text="Поиск:" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="13"/>
+            <TextBox Width="240"
+                     FontSize="13"
+                     Padding="4,2"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     VerticalAlignment="Center"/>
+            <Button Content="Группировка по жанру"
+                    Margin="12,0,0,0"
+                    Padding="8,4"
+                    FontSize="12"
+                    Background="#546E7A"
+                    Foreground="White"
+                    Command="{Binding ToggleGroupCommand}"/>
+            <Button Content="Сохранить JSON"
+                    Margin="8,0,0,0"
+                    Padding="8,4"
+                    FontSize="12"
+                    Background="#1565C0"
+                    Foreground="White"
+                    Command="{Binding SaveJsonCommand}"/>
+            <Button Content="Загрузить JSON"
+                    Margin="8,0,0,0"
+                    Padding="8,4"
+                    FontSize="12"
+                    Background="#2E7D32"
+                    Foreground="White"
+                    Command="{Binding LoadJsonCommand}"/>
+        </StackPanel>
+
+        <!-- ListView -->
+        <Border Grid.Row="2" Grid.Column="0"
+                BorderBrush="#BDBDBD" BorderThickness="1">
+            <ListView x:Name="BooksList"
+                      ItemsSource="{Binding BooksView}"
+                      SelectedItem="{Binding SelectedBook}"
+                      AllowDrop="True"
+                      GridViewColumnHeader.Click="ColumnHeader_Click"
+                      PreviewMouseLeftButtonDown="BooksList_PreviewMouseLeftButtonDown"
+                      PreviewMouseMove="BooksList_PreviewMouseMove"
+                      Drop="BooksList_Drop">
+
+                <ListView.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.HeaderTemplate>
+                            <DataTemplate>
+                                <Border Background="#E3F2FD" Padding="6,4" Margin="0,2">
+                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" Foreground="#1565C0"/>
+                                </Border>
+                            </DataTemplate>
+                        </GroupStyle.HeaderTemplate>
+                    </GroupStyle>
+                </ListView.GroupStyle>
+
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="Height" Value="28"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#BBDEFB"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F1F8E9"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListView.ItemContainerStyle>
+
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Width="185">
+                            <GridViewColumn.Header>
+                                <GridViewColumnHeader Tag="Title" Content="Название ▲▼"/>
+                            </GridViewColumn.Header>
+                            <GridViewColumn.DisplayMemberBinding>
+                                <Binding Path="Title"/>
+                            </GridViewColumn.DisplayMemberBinding>
+                        </GridViewColumn>
+
+                        <GridViewColumn Width="150">
+                            <GridViewColumn.Header>
+                                <GridViewColumnHeader Tag="Author" Content="Автор ▲▼"/>
+                            </GridViewColumn.Header>
+                            <GridViewColumn.DisplayMemberBinding>
+                                <Binding Path="Author"/>
+                            </GridViewColumn.DisplayMemberBinding>
+                        </GridViewColumn>
+
+                        <GridViewColumn Width="55">
+                            <GridViewColumn.Header>
+                                <GridViewColumnHeader Tag="Year" Content="Год ▲▼"/>
+                            </GridViewColumn.Header>
+                            <GridViewColumn.DisplayMemberBinding>
+                                <Binding Path="Year"/>
+                            </GridViewColumn.DisplayMemberBinding>
+                        </GridViewColumn>
+
+                        <GridViewColumn Width="100">
+                            <GridViewColumn.Header>
+                                <GridViewColumnHeader Tag="Genre" Content="Жанр ▲▼"/>
+                            </GridViewColumn.Header>
+                            <GridViewColumn.DisplayMemberBinding>
+                                <Binding Path="Genre"/>
+                            </GridViewColumn.DisplayMemberBinding>
+                        </GridViewColumn>
+
+                        <GridViewColumn Width="145" DisplayMemberBinding="{Binding ISBN}">
+                            <GridViewColumn.Header>
+                                <GridViewColumnHeader Tag="ISBN" Content="ISBN ▲▼"/>
+                            </GridViewColumn.Header>
+                        </GridViewColumn>
+
+                        <GridViewColumn Width="55" DisplayMemberBinding="{Binding IsReadText}">
+                            <GridViewColumn.Header>
+                                <GridViewColumnHeader Tag="IsRead" Content="Читал"/>
+                            </GridViewColumn.Header>
+                        </GridViewColumn>
+
+                        <GridViewColumn Width="100" DisplayMemberBinding="{Binding RatingStars}">
+                            <GridViewColumn.Header>
+                                <GridViewColumnHeader Tag="Rating" Content="Рейтинг ▲▼"/>
+                            </GridViewColumn.Header>
+                        </GridViewColumn>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </Border>
+
+        <!-- Статус под списком -->
+        <StackPanel Grid.Row="3" Grid.Column="0"
+                    Orientation="Horizontal"
+                    Margin="0,6,0,0">
+            <TextBlock Text="Всего: " FontWeight="Bold" FontSize="12"/>
+            <TextBlock Text="{Binding Books.Count}" FontSize="12"/>
+            <TextBlock Text=" книг  |  Прочитано: " FontWeight="Bold" FontSize="12" Margin="8,0,0,0"/>
+            <TextBlock FontSize="12">
+                <TextBlock.Text>
+                    <MultiBinding StringFormat="{}{0}">
+                        <Binding Path="Books.Count"/>
+                    </MultiBinding>
+                </TextBlock.Text>
+            </TextBlock>
+            <TextBlock x:Name="ReadCountBlock" FontSize="12"/>
+            <TextBlock Text=" |  Выбрано: " FontWeight="Bold" FontSize="12" Margin="8,0,0,0"/>
+            <TextBlock Text="{Binding SelectedBook.Title, TargetNullValue='—'}" FontSize="12"/>
+        </StackPanel>
+
+        <!-- Статистика жанров -->
+        <Border Grid.Row="4" Grid.Column="0"
+                Background="#F5F5F5"
+                BorderBrush="#E0E0E0"
+                BorderThickness="1"
+                Padding="6,4"
+                Margin="0,4,0,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="По жанрам: " FontWeight="Bold" FontSize="12"/>
+                <TextBlock Text="{Binding GenreStatistics}" FontSize="12" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Правая панель управления -->
+        <Border Grid.Row="1" Grid.RowSpan="4" Grid.Column="2"
+                BorderBrush="#BDBDBD" BorderThickness="1"
+                Padding="12">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Управление книгой"
+                               FontSize="15" FontWeight="Bold"
+                               Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Название:" FontSize="12"/>
+                    <TextBox Text="{Binding NewTitle, UpdateSourceTrigger=PropertyChanged}"
+                             FontSize="13" Margin="0,3,0,8" Padding="4,2"/>
+
+                    <TextBlock Text="Автор:" FontSize="12"/>
+                    <TextBox Text="{Binding NewAuthor, UpdateSourceTrigger=PropertyChanged}"
+                             FontSize="13" Margin="0,3,0,8" Padding="4,2"/>
+
+                    <TextBlock Text="Год издания:" FontSize="12"/>
+                    <TextBox Text="{Binding NewYear, UpdateSourceTrigger=PropertyChanged}"
+                             FontSize="13" Margin="0,3,0,8" Padding="4,2"/>
+
+                    <TextBlock Text="Жанр:" FontSize="12"/>
+                    <TextBox Text="{Binding NewGenre, UpdateSourceTrigger=PropertyChanged}"
+                             FontSize="13" Margin="0,3,0,8" Padding="4,2"/>
+
+                    <TextBlock Text="ISBN:" FontSize="12"/>
+                    <TextBox Text="{Binding NewIsbn, UpdateSourceTrigger=PropertyChanged}"
+                             FontSize="13" Margin="0,3,0,8" Padding="4,2"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        <TextBlock Text="Рейтинг: " FontSize="12" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding NewRating}" FontSize="12" FontWeight="Bold"
+                                   VerticalAlignment="Center" Margin="4,0,8,0"/>
+                    </StackPanel>
+                    <Slider Minimum="0" Maximum="5"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding NewRating}"
+                            Margin="0,0,0,10"/>
+
+                    <CheckBox Content="Прочитана"
+                              IsChecked="{Binding NewIsRead}"
+                              FontSize="13"
+                              Margin="0,0,0,16"/>
+
+                    <Button Content="Добавить книгу"
+                            Command="{Binding AddBookCommand}"
+                            Height="34" FontSize="13"
+                            Background="#4CAF50" Foreground="White"
+                            Margin="0,0,0,8"/>
+
+                    <Button Content="Сохранить изменения"
+                            Command="{Binding EditBookCommand}"
+                            Height="34" FontSize="13"
+                            Background="#FF9800" Foreground="White"
+                            Margin="0,0,0,8"/>
+
+                    <Button Content="Удалить книгу"
+                            Command="{Binding RemoveBookCommand}"
+                            Height="34" FontSize="13"
+                            Background="#F44336" Foreground="White"
+                            Margin="0,0,0,8"/>
+
+                    <Button Content="Очистить поля"
+                            Command="{Binding ClearFieldsCommand}"
+                            Height="34" FontSize="13"
+                            Background="#9E9E9E" Foreground="White"
+                            Margin="0,0,0,16"/>
+
+                    <Separator Margin="0,0,0,12"/>
+
+                    <Button Content="Экспорт в TXT"
+                            Command="{Binding ExportTextCommand}"
+                            Height="34" FontSize="13"
+                            Background="#5C6BC0" Foreground="White"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>

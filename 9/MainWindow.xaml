@@ -1,0 +1,160 @@
+<Window x:Class="CharacterCreator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Создание персонажа RPG"
+        Height="620"
+        Width="600"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border x:Name="ClassBanner"
+                Grid.Row="0"
+                Background="#37474F"
+                Padding="20,12">
+            <TextBlock x:Name="ClassBannerText"
+                       Text="⚔ Создание персонажа"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       Foreground="White"
+                       HorizontalAlignment="Center"/>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Имя -->
+            <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Margin="0,0,0,15">
+                <TextBlock Text="Имя персонажа:" FontWeight="Bold" FontSize="14"/>
+                <TextBox x:Name="NameTextBox" Margin="0,5,0,0" Height="30" FontSize="14" Padding="5"/>
+            </StackPanel>
+
+            <!-- Класс -->
+            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,10,15">
+                <TextBlock Text="Класс персонажа:" FontWeight="Bold" FontSize="14" Margin="0,0,0,8"/>
+                <RadioButton x:Name="WarriorRadio"
+                             Content="⚔  Воин"
+                             GroupName="Class"
+                             FontSize="13"
+                             Margin="0,0,0,5"
+                             IsChecked="True"
+                             Checked="ClassRadio_Checked"/>
+                <RadioButton x:Name="MageRadio"
+                             Content="🔮  Маг"
+                             GroupName="Class"
+                             FontSize="13"
+                             Margin="0,0,0,5"
+                             Checked="ClassRadio_Checked"/>
+                <RadioButton x:Name="ArcherRadio"
+                             Content="🏹  Лучник"
+                             GroupName="Class"
+                             FontSize="13"
+                             Margin="0,0,0,5"
+                             Checked="ClassRadio_Checked"/>
+                <RadioButton x:Name="RogueRadio"
+                             Content="🗡  Вор"
+                             GroupName="Class"
+                             FontSize="13"
+                             Checked="ClassRadio_Checked"/>
+            </StackPanel>
+
+            <!-- Навыки -->
+            <StackPanel Grid.Row="1" Grid.Column="1" Margin="10,0,0,15">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="Навыки:" FontWeight="Bold" FontSize="14"/>
+                    <TextBlock x:Name="PointsTextBlock"
+                               FontSize="13"
+                               Margin="10,0,0,0"
+                               VerticalAlignment="Center"
+                               Foreground="#4CAF50"
+                               Text="Очки: 0 / 10"/>
+                </StackPanel>
+                <CheckBox x:Name="SmithingCheck"
+                          Content="🔨 Кузнечное дело (3 оч.)"
+                          FontSize="12"
+                          Margin="0,0,0,5"
+                          Checked="Skill_Changed"
+                          Unchecked="Skill_Changed"/>
+                <CheckBox x:Name="AlchemyCheck"
+                          Content="⚗ Алхимия (4 оч.)"
+                          FontSize="12"
+                          Margin="0,0,0,5"
+                          Checked="Skill_Changed"
+                          Unchecked="Skill_Changed"/>
+                <CheckBox x:Name="PotionCheck"
+                          Content="🧪 Зельеварение (4 оч.)"
+                          FontSize="12"
+                          Margin="0,0,0,5"
+                          Checked="Skill_Changed"
+                          Unchecked="Skill_Changed"/>
+                <CheckBox x:Name="LockpickCheck"
+                          Content="🔓 Взлом замков (2 оч.)"
+                          FontSize="12"
+                          Margin="0,0,0,5"
+                          Checked="Skill_Changed"
+                          Unchecked="Skill_Changed"/>
+                <CheckBox x:Name="StealthCheck"
+                          Content="👁 Скрытность (3 оч.)"
+                          FontSize="12"
+                          Checked="Skill_Changed"
+                          Unchecked="Skill_Changed"/>
+            </StackPanel>
+
+            <!-- Кнопки -->
+            <StackPanel Grid.Row="2" Grid.ColumnSpan="2"
+                        Orientation="Horizontal"
+                        Margin="0,0,0,15">
+                <Button x:Name="CreateButton"
+                        Content="Создать персонажа"
+                        Width="160" Height="35"
+                        FontSize="13"
+                        Background="#4CAF50"
+                        Foreground="White"
+                        Click="CreateButton_Click"/>
+                <Button x:Name="ResetButton"
+                        Content="Сбросить"
+                        Width="100" Height="35"
+                        FontSize="13"
+                        Margin="10,0,0,0"
+                        Background="#F44336"
+                        Foreground="White"
+                        Click="ResetButton_Click"/>
+                <Button x:Name="RandomButton"
+                        Content="🎲 Случайный выбор"
+                        Width="160" Height="35"
+                        FontSize="13"
+                        Margin="10,0,0,0"
+                        Background="#2196F3"
+                        Foreground="White"
+                        Click="RandomButton_Click"/>
+            </StackPanel>
+
+            <!-- Результат -->
+            <GroupBox Grid.Row="3" Grid.ColumnSpan="2"
+                      Header="Информация о персонаже"
+                      FontSize="13">
+                <ScrollViewer Height="150">
+                    <TextBlock x:Name="ResultTextBlock"
+                               TextWrapping="Wrap"
+                               Padding="10"
+                               FontSize="13"/>
+                </ScrollViewer>
+            </GroupBox>
+        </Grid>
+    </Grid>
+</Window>
