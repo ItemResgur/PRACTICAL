@@ -1,0 +1,110 @@
+<Window x:Class="FinDash.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:FinDash.Views"
+        xmlns:vm="clr-namespace:FinDash.ViewModels"
+        mc:Ignorable="d"
+        Title="FinDash - Financial Dashboard" Height="700" Width="1200"
+        Background="{DynamicResource AppBackgroundBrush}">
+    
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Window.Resources>
+        <local:LessThanZeroConverter x:Key="LessThanZeroConverter" />
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header / Controls -->
+            <RowDefinition Height="Auto"/> <!-- KPIs -->
+            <RowDefinition Height="*"/>    <!-- Charts -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" Grid.Column="0">
+                <TextBlock Text="Select Asset:" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="{DynamicResource AppForegroundBrush}"/>
+                <ComboBox ItemsSource="{Binding Assets}" 
+                          SelectedItem="{Binding SelectedAsset}" 
+                          DisplayMemberPath="Name" 
+                          Width="150" Height="25"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Grid.Column="2">
+                <Button Content="Toggle Theme" Command="{Binding ToggleThemeCommand}" Margin="0,0,10,0" Padding="10,5"/>
+                <Button Content="Export Chart PNG" Command="{Binding ExportChartCommand}" CommandParameter="{Binding ElementName=MainChartContainer}" Padding="10,5"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- KPI Panel -->
+        <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,10">
+            <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="5" Margin="5" Padding="15">
+                <StackPanel>
+                    <TextBlock Text="Current Price" Foreground="Gray" FontSize="14"/>
+                    <TextBlock Text="{Binding PriceChartVM.CurrentPrice, StringFormat={}{0:C2}}" Foreground="{DynamicResource AppForegroundBrush}" FontSize="24" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+            
+            <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="5" Margin="5" Padding="15">
+                <StackPanel>
+                    <TextBlock Text="Daily Change" Foreground="Gray" FontSize="14"/>
+                    <TextBlock Text="{Binding PriceChartVM.DailyChangePercent, StringFormat={}{0}%}" 
+                               FontSize="24" FontWeight="Bold">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="Green"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding PriceChartVM.DailyChangePercent, Converter={StaticResource LessThanZeroConverter}}" Value="True">
+                                        <Setter Property="Foreground" Value="Red"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+            
+            <Border Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="5" Margin="5" Padding="15">
+                <StackPanel>
+                    <TextBlock Text="Today's Volume" Foreground="Gray" FontSize="14"/>
+                    <TextBlock Text="{Binding PriceChartVM.TodayVolume, StringFormat={}{0:N0}}" Foreground="{DynamicResource AppForegroundBrush}" FontSize="24" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Charts Area -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="1*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Price and Volume Chart -->
+            <Border x:Name="MainChartContainer" Grid.Column="0" Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="5" Margin="5">
+                <local:PriceChartView DataContext="{Binding PriceChartVM}" Margin="10"/>
+            </Border>
+
+            <!-- Portfolio Chart -->
+            <Border Grid.Column="1" Background="{DynamicResource PanelBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="5" Margin="5">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Portfolio Distribution" Foreground="{DynamicResource AppForegroundBrush}" FontWeight="Bold" FontSize="16" Margin="15,15,15,0"/>
+                    <local:PortfolioView Grid.Row="1" DataContext="{Binding PortfolioVM}" Margin="10"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

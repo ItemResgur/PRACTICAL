@@ -1,0 +1,9 @@
+<Window x:Class="OrderCalculator.DetailsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Детали заказа" Height="200" Width="250" WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="10">
+        <TextBlock Text="Выбранные позиции:" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"/>
+        <ListBox x:Name="DetailsListBox" FontSize="13" Height="100"/>
+    </StackPanel>
+</Window>

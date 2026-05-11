@@ -1,0 +1,25 @@
+<Window x:Class="WpfPaint.AboutDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="О рисунке" Height="250" Width="300"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="txtStrokesCount" Text="Количество штрихов: 0" Margin="0,5" Grid.Row="0"/>
+        <TextBlock x:Name="txtTotalLength" Text="Общая длина штрихов: 0 пкс" Margin="0,5" Grid.Row="1"/>
+        <TextBlock x:Name="txtPointsCount" Text="Количество точек: 0" Margin="0,5" Grid.Row="2"/>
+        <TextBlock x:Name="txtUniqueColors" Text="Уникальных цветов: 0" Margin="0,5" Grid.Row="3"/>
+        <TextBlock x:Name="txtDrawingTime" Text="Время: 0" Margin="0,5" Grid.Row="4"/>
+
+        <Button Grid.Row="6" Content="Закрыть" Width="80" HorizontalAlignment="Center" Click="OnCloseClick" Margin="0,10,0,0"/>
+    </Grid>
+</Window>

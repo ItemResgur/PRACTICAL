@@ -1,0 +1,145 @@
+<Window x:Class="WpfPaint.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WPF Paint Extended" Height="700" Width="1150"
+        WindowStartupLocation="CenterScreen">
+    
+    <Window.InputBindings>
+        <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}"/>
+        <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}"/>
+        <KeyBinding Key="D0" Modifiers="Ctrl" Command="{Binding ResetZoomCommand}"/>
+    </Window.InputBindings>
+
+    <DockPanel>
+        <!-- Меню -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="Файл">
+                <MenuItem Header="Открыть фон..." Click="OnOpenImage"/>
+                <MenuItem Header="Сохранить как изображение..." Click="OnSaveImage"/>
+                <Separator/>
+                <MenuItem Header="Загрузить штрихи (.isf)..." Click="OnLoadStrokes"/>
+                <MenuItem Header="Сохранить штрихи (.isf)..." Click="OnSaveStrokes"/>
+            </MenuItem>
+            <MenuItem Header="Правка">
+                <MenuItem Header="Отменить" Command="{Binding UndoCommand}" InputGestureText="Ctrl+Z"/>
+                <MenuItem Header="Повторить" Command="{Binding RedoCommand}" InputGestureText="Ctrl+Y"/>
+                <Separator/>
+                <MenuItem Header="Очистить холст" Click="OnClear"/>
+            </MenuItem>
+            <MenuItem Header="Вид">
+                <MenuItem Header="Сбросить масштаб" Command="{Binding ResetZoomCommand}" InputGestureText="Ctrl+0"/>
+            </MenuItem>
+            <MenuItem Header="Справка">
+                <MenuItem Header="О рисунке..." Click="OnAboutClick"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Панель инструментов -->
+        <ToolBar DockPanel.Dock="Top" Height="40">
+            <!-- Режимы -->
+            <Label Content="Режим:" VerticalAlignment="Center"/>
+            <RadioButton x:Name="rbDraw" Content="Перо" Margin="2,0" Tag="Ink" IsChecked="True" Checked="OnModeChanged" VerticalAlignment="Center"/>
+            <RadioButton x:Name="rbErase" Content="Ластик" Margin="2,0" Tag="EraseByPoint" Checked="OnModeChanged" VerticalAlignment="Center"/>
+            <RadioButton x:Name="rbSelect" Content="Выделение" Margin="2,0" Tag="Select" Checked="OnModeChanged" VerticalAlignment="Center"/>
+            <RadioButton x:Name="rbLine" Content="Линия" Margin="2,0" Tag="Line" Checked="OnModeChanged" VerticalAlignment="Center"/>
+            <RadioButton x:Name="rbRect" Content="Прямоугольник" Margin="2,0" Tag="Rect" Checked="OnModeChanged" VerticalAlignment="Center"/>
+            <RadioButton x:Name="rbEllipse" Content="Эллипс" Margin="2,0" Tag="Ellipse" Checked="OnModeChanged" VerticalAlignment="Center"/>
+            
+            <Separator/>
+            <CheckBox x:Name="chkHighlighter" Content="Маркер" VerticalAlignment="Center" Margin="4,0" Checked="OnHighlighterChanged" Unchecked="OnHighlighterChanged"/>
+            <Separator/>
+
+            <!-- Выбор цвета -->
+            <Label Content="Цвет:" VerticalAlignment="Center"/>
+            <ComboBox x:Name="cmbColor" Width="80" SelectionChanged="OnColorChanged" VerticalAlignment="Center">
+                <ComboBoxItem Tag="Black" IsSelected="True">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="14" Height="14" Fill="Black" Margin="0,0,4,0"/>
+                        <TextBlock Text="Чёрный"/>
+                    </StackPanel>
+                </ComboBoxItem>
+                <ComboBoxItem Tag="Red">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="14" Height="14" Fill="Red" Margin="0,0,4,0"/>
+                        <TextBlock Text="Красный"/>
+                    </StackPanel>
+                </ComboBoxItem>
+                <ComboBoxItem Tag="Blue">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="14" Height="14" Fill="Blue" Margin="0,0,4,0"/>
+                        <TextBlock Text="Синий"/>
+                    </StackPanel>
+                </ComboBoxItem>
+                <ComboBoxItem Tag="Green">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="14" Height="14" Fill="Green" Margin="0,0,4,0"/>
+                        <TextBlock Text="Зелёный"/>
+                    </StackPanel>
+                </ComboBoxItem>
+                <ComboBoxItem Tag="Yellow">
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="14" Height="14" Fill="Yellow" Margin="0,0,4,0"/>
+                        <TextBlock Text="Жёлтый"/>
+                    </StackPanel>
+                </ComboBoxItem>
+            </ComboBox>
+            <Button Content="Палитра..." Margin="4,0" Click="OnPickColor"/>
+            <Rectangle x:Name="rectColorPreview" Width="20" Height="20" Fill="Black" Margin="4,0" Stroke="Gray" VerticalAlignment="Center"/>
+            
+            <Separator/>
+            <!-- Последние цвета -->
+            <Label Content="Недавние:" VerticalAlignment="Center"/>
+            <StackPanel x:Name="pnlRecentColors" Orientation="Horizontal" VerticalAlignment="Center"/>
+            
+            <Separator/>
+            <!-- Толщина кисти -->
+            <Label Content="Толщина:" VerticalAlignment="Center"/>
+            <Slider x:Name="sldThickness" Minimum="1" Maximum="40" Value="5" Width="80" VerticalAlignment="Center" ValueChanged="OnThicknessChanged"/>
+            <Label x:Name="lblThickness" Content="5" Width="30" VerticalAlignment="Center"/>
+            <Separator/>
+            <!-- Zoom Label and Buttons -->
+            <Label Content="Масштаб:" VerticalAlignment="Center"/>
+            <Button Content="-" Margin="2,0" Click="OnZoomOutClick" Padding="6,0" VerticalAlignment="Center"/>
+            <Label x:Name="lblZoom" Content="100%" Width="45" VerticalAlignment="Center" HorizontalContentAlignment="Center"/>
+            <Button Content="+" Margin="2,0" Click="OnZoomInClick" Padding="6,0" VerticalAlignment="Center"/>
+        </ToolBar>
+
+        <!-- Строка состояния -->
+        <StatusBar DockPanel.Dock="Bottom" Height="26">
+            <StatusBarItem>
+                <TextBlock x:Name="sbMode" Text="Режим: Перо"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="sbColor" Text="Цвет: #FF000000"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="sbThickness" Text="Толщина: 5 пкс"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="sbStrokes" Text="Штрихов: 0"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- Область рисования -->
+        <Border BorderBrush="Gray" BorderThickness="1" Margin="8" Background="#FFE0E0E0">
+            <ScrollViewer x:Name="scrollViewer" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <Viewbox x:Name="viewBox" Stretch="None">
+                    <Grid Width="1200" Height="900" Background="White">
+                        <InkCanvas x:Name="inkCanvas" Width="1200" Height="900" Background="Transparent"
+                                   PreviewMouseLeftButtonDown="OnCanvasMouseDown"
+                                   PreviewMouseMove="OnCanvasMouseMove"
+                                   PreviewMouseLeftButtonUp="OnCanvasMouseUp">
+                            <Image x:Name="bgImage" Stretch="Uniform" InkCanvas.Left="0" InkCanvas.Top="0"/>
+                        </InkCanvas>
+                        
+                        <!-- Слой для отрисовки временных фигур (линии, прямоугольники) -->
+                        <Canvas x:Name="previewCanvas" Width="1200" Height="900" Background="Transparent" IsHitTestVisible="False"/>
+                    </Grid>
+                </Viewbox>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</Window>

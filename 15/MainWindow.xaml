@@ -1,0 +1,67 @@
+<Window x:Class="ServerMonitor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+        xmlns:vm="clr-namespace:ServerMonitor.ViewModels"
+        mc:Ignorable="d"
+        Title="Server Monitor" Height="600" Width="1000">
+    <Window.DataContext>
+        <vm:ServerMonitorViewModel/>
+    </Window.DataContext>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- KPI -->
+            <RowDefinition Height="*"/>
+            <!-- Графики -->
+            <RowDefinition Height="Auto"/>
+            <!-- Кнопки -->
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <!-- CPU chart -->
+            <ColumnDefinition Width="*"/>
+            <!-- RAM chart -->
+        </Grid.ColumnDefinitions>
+
+        <!-- KPI занимает всю ширину -->
+        <UniformGrid Grid.Row="0" Grid.ColumnSpan="2" Columns="3" Margin="10">
+            <Border BorderBrush="LightGray" BorderThickness="1" Margin="5" Padding="10" Background="#F9F9F9">
+                <StackPanel>
+                    <TextBlock Text="Current CPU" HorizontalAlignment="Center" Foreground="Gray"/>
+                    <TextBlock Text="{Binding CurrentCpu, StringFormat={}{0}%}" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            <Border BorderBrush="LightGray" BorderThickness="1" Margin="5" Padding="10" Background="#F9F9F9">
+                <StackPanel>
+                    <TextBlock Text="Current RAM" HorizontalAlignment="Center" Foreground="Gray"/>
+                    <TextBlock Text="{Binding CurrentRam, StringFormat={}{0}%}" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            <Border BorderBrush="LightGray" BorderThickness="1" Margin="5" Padding="10" Background="#F9F9F9">
+                <StackPanel>
+                    <TextBlock Text="Uptime" HorizontalAlignment="Center" Foreground="Gray"/>
+                    <TextBlock Text="{Binding Uptime}" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- График CPU -->
+        <GroupBox Header="CPU Load (%)" Grid.Row="1" Grid.Column="0" Margin="10">
+            <lvc:CartesianChart Series="{Binding CpuSeries}"/>
+        </GroupBox>
+
+        <!-- График RAM -->
+        <GroupBox Header="RAM Usage (%)" Grid.Row="1" Grid.Column="1" Margin="10">
+            <lvc:CartesianChart Series="{Binding RamSeries}"/>
+        </GroupBox>
+
+        <!-- Кнопка -->
+        <Button Grid.Row="2" Grid.ColumnSpan="2"
+                Content="{Binding ToggleButtonText}"
+                Command="{Binding ToggleCommand}"
+                Margin="20" Height="40" FontSize="16" Width="200"/>
+    </Grid>
+</Window>

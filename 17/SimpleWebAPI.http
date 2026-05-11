@@ -1,0 +1,16 @@
+@SimpleWebAPI_HostAddress = http://localhost:5234
+
+GET {{SimpleWebAPI_HostAddress}}/api/messages
+Accept: application/json
+
+###
+
+POST {{SimpleWebAPI_HostAddress}}/api/messages
+Content-Type: application/json
+
+{
+  "username": "TestUser",
+  "text": "Hello, World!"
+}
+
+###
